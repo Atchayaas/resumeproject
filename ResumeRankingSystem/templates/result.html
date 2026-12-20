@@ -1,121 +1,143 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <title>AI Resume Analyzer</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Arial', sans-serif;
-            background: linear-gradient(135deg, #0f172a, #1e293b);
-            color: white;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            overflow: hidden;
-        }
-
-        .container {
-            text-align: center;
-            max-width: 700px;
-            padding: 2rem;
-            border-radius: 12px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-            background: rgba(20, 20, 40, 0.9);
-        }
-
-        h1 {
-            font-size: 2rem;
-            margin: 0;
-        }
-
-        .scan-btn {
-            margin-top: 20px;
-            padding: 12px 24px;
-            background: #4f46e5;
-            border: none;
-            border-radius: 8px;
-            color: white;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
-
-        .scan-btn:hover {
-            background: #4338ca;
-        }
-
-        #result {
-            margin-top: 30px;
-            display: none;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-
-        table th, table td {
-            padding: 10px;
-            text-align: center;
-            border-bottom: 1px solid #4f46e5;
-        }
-
-        table th {
-            background-color: #4f46e5;
-        }
-
-        table tr:hover {
-            background-color: rgba(79, 70, 229, 0.2);
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <title>Candidate Ranking Results — AI Resume Analyzer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1rem;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b, #0f172a 60%, #020617);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .top-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
+      margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    h1 { font-size: 1.65rem; margin: 0 0 0.25rem; }
+    .sub { font-size: 0.86rem; color: #94a3b8; margin: 0; }
+    .btn {
+      padding: 0.65rem 1.2rem; border-radius: 8px; font-size: 0.86rem; font-weight: 600;
+      text-decoration: none; background: #4f46e5; color: #fff; display: inline-block;
+    }
+    .btn:hover { background: #4338ca; }
+    .error-box {
+      padding: 1rem; border-radius: 10px; background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; margin-bottom: 1rem;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: 0.9rem 0.85rem; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      vertical-align: top;
+    }
+    th {
+      font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em;
+      color: #c7d2fe; background: rgba(79, 70, 229, 0.22);
+    }
+    tr:hover { background: rgba(99, 102, 241, 0.08); }
+    .rank-badge {
+      display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+      font-weight: 700; font-size: 0.9rem; background: #334155; color: #fff;
+    }
+    .rank-1 { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
+    .rank-2 { background: linear-gradient(135deg, #94a3b8, #64748b); color: #0f172a; }
+    .rank-3 { background: linear-gradient(135deg, #b45309, #92400e); }
+    .cat-pill {
+      display: inline-block; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.76rem;
+      background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35);
+      font-weight: 600;
+    }
+    .score-val { font-size: 1rem; font-weight: 700; color: #6ee7b7; }
+    .skill-tag {
+      display: inline-block; margin: 0.15rem 0.25rem 0.15rem 0; padding: 0.18rem 0.5rem;
+      border-radius: 6px; font-size: 0.73rem; background: #1e293b; color: #cbd5e1;
+      border: 1px solid #334155;
+    }
+    .fname { font-size: 0.76rem; color: #94a3b8; margin-top: 0.2rem; word-break: break-all; }
+  </style>
 </head>
-
 <body>
-    <div class="container">
-        <header>
-            <img src="{{ url_for('static', filename='logo.png') }}" alt="AI Resume Analyzer Logo" class="logo" width="250">
-            <h1>AI-Powered Resume Ranking System</h1>
-            
-        </header>
-
-        <main>
-
-            <div id="result" {% if results %}style="display:block;"{% endif %}>
-                
-                <table id="resultTable">
-                    <thead>
-                        <tr>
-                            <th>FileName</th>
-                            <th>Category</th>
-                            <th>Name</th>
-                            <th>Position</th>
-                            <th>Rank</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for result in results %}
-                            <tr>
-                                <td>{{ result.FileName }}</td>
-                                <td>{{ result.Category }}</td>
-                                <td>{{ result.Name }}</td>
-                                <td>{{ result.Position }}</td>
-                                <td>{{ result.Rank }}</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </main>
-
-        <footer></footer>
+  <div class="container">
+    <div class="top-bar">
+      <div>
+        <h1>Candidate Ranking Results</h1>
+        <p class="sub">
+          {% if is_demo %}Live demo executed on {{ results|length }} built-in sample resumes{% else %}Analyzed {{ results|length }} uploaded candidate resume(s){% endif %}
+          {% if results and results[0].Engine %} · Engine: <strong>{{ results[0].Engine }}</strong>{% endif %}
+        </p>
+      </div>
+      <a href="/" class="btn">← Analyze More Resumes</a>
     </div>
-</body>
 
+    {% if error %}
+      <div class="error-box">{{ error }}</div>
+    {% endif %}
+
+    {% if results %}
+    <div class="table-wrap">
+      <table id="resultTable">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Candidate & File</th>
+            <th>Category</th>
+            <th>Recommended Position</th>
+            <th>Match Score</th>
+            <th>Extracted Skills & Signals</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for result in results %}
+          <tr>
+            <td>
+              <span class="rank-badge rank-{{ result.Rank }}">#{{ result.Rank }}</span>
+            </td>
+            <td>
+              <strong>{{ result.Name }}</strong>
+              <div class="fname">{{ result.FileName }}</div>
+            </td>
+            <td><span class="cat-pill">{{ result.Category }}</span></td>
+            <td>{{ result.Position }}</td>
+            <td>
+              <div class="score-val">{{ result.Score }}/100</div>
+              {% if result.Highlights %}
+              <div class="fname">{{ result.Highlights }}</div>
+              {% endif %}
+            </td>
+            <td>
+              {% if result.Skills %}
+                {% for skill in result.Skills %}
+                  <span class="skill-tag">{{ skill }}</span>
+                {% endfor %}
+              {% else %}
+                <span class="fname">General profile</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="sub">No candidates ranked. Return to the home page to upload resumes or run the sample demo.</p>
+    {% endif %}
+  </div>
+</body>
 </html>
