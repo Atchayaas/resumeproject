@@ -103,22 +103,26 @@ def extract_resume_text(filename: str, raw_bytes: bytes) -> str:
 
 
 def _guess_name(filename: str, text: str) -> str:
-    # Try first meaningful non-email, non-heading line in the resume
-    for line in text.splitlines()[:8]:
+    blocked = {
+        "resume", "curriculum", "vitae", "cv", "profile", "summary", "contact", "email", "phone",
+        "technical", "skills", "experience", "education", "projects", "objective", "github",
+        "linkedin", "portfolio", "engineer", "developer", "analyst", "manager", "data", "software",
+        "senior", "junior", "lead", "intern", "marketing", "backend", "frontend", "stack", "cloud",
+        "professional", "work", "career", "certifications", "achievements", "details", "personal",
+    }
+    for line in text.splitlines()[:6]:
         clean = re.sub(r"[^A-Za-z.\s]", " ", line).strip()
         clean = re.sub(r"\s+", " ", clean)
         words = clean.split()
-        if 2 <= len(words) <= 4 and not any(
-            w.lower() in {"resume", "curriculum", "vitae", "cv", "profile", "summary", "contact", "email", "phone"}
-            for w in words
-        ):
-            if all(len(w) >= 2 for w in words):
+        if 2 <= len(words) <= 4 and not any(w.lower().strip(".") in blocked for w in words):
+            if all(len(w.strip(".")) >= 2 for w in words):
                 return " ".join(w.capitalize() for w in words)
 
     # Clean fallback from filename
     stem = Path(filename).stem
-    stem = re.sub(r"(?i)(resume|cv|latest|main|updated|final|marketing|\d{4}|jul|jan|feb|mar|apr|may|jun|aug|sep|oct|nov|dec)", " ", stem)
-    stem = re.sub(r"[_\-–.]+", " ", stem)
+    stem = re.sub(r"(?i)\b(resume|cv|latest|main|updated|final|marketing|\d{4}|jul|jan|feb|mar|apr|may|jun|aug|sep|oct|nov|dec)\b", " ", stem)
+    stem = re.sub(r"[_\-–.0-9]+", " ", stem)
+    stem = re.sub(r"\bs\b", " ", stem, flags=re.I)
     stem = re.sub(r"\s+", " ", stem).strip()
     return stem.title() if stem else Path(filename).stem
 
